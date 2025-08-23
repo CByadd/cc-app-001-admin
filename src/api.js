@@ -18,5 +18,11 @@ export const addItem = (formData) => API.post("/items/", formData);
 export const editItem = (id, formData) => API.put(`/items/${id}`, formData);
 export const deleteItem = (id) => API.delete(`/items/${id}`);
 
-export const adminLogin = (email, password) => API.post("/auth/login", { email, password });
+export const adminLogin = (email, password) => API.post("/auth/admin/login", { email, password });
 export const adminRegister = (name, email, password, adminSecret) => API.post("/auth/admin/register", { name, email, password, adminSecret });
+
+// Order management
+export const fetchOrders = () => API.get("/orders/");
+export const getOrder = (id) => API.get(`/orders/${id}`);
+export const updateOrderStatus = (id, data) => API.put(`/orders/${id}/status`, data);
+export const getOrderStats = () => API.get("/orders/stats");
