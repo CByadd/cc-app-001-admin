@@ -40,27 +40,27 @@ const Sidebar = ({
       color: 'from-purple-500 to-purple-600',
       description: 'Track customer orders'
     },
-    { 
-      id: 'customers', 
-      label: 'Customers', 
-      icon: FaUsers, 
-      color: 'from-orange-500 to-orange-600',
-      description: 'Customer management'
-    },
-    { 
-      id: 'analytics', 
-      label: 'Analytics', 
-      icon: FaChartBar, 
-      color: 'from-pink-500 to-pink-600',
-      description: 'Business insights'
-    },
-    { 
-      id: 'settings', 
-      label: 'Settings', 
-      icon: FaCog, 
-      color: 'from-gray-500 to-gray-600',
-      description: 'System configuration'
-    }
+    // { 
+    //   id: 'customers', 
+    //   label: 'Customers', 
+    //   icon: FaUsers, 
+    //   color: 'from-orange-500 to-orange-600',
+    //   description: 'Customer management'
+    // },
+    // { 
+    //   id: 'analytics', 
+    //   label: 'Analytics', 
+    //   icon: FaChartBar, 
+    //   color: 'from-pink-500 to-pink-600',
+    //   description: 'Business insights'
+    // },
+    // { 
+    //   id: 'settings', 
+    //   label: 'Settings', 
+    //   icon: FaCog, 
+    //   color: 'from-gray-500 to-gray-600',
+    //   description: 'System configuration'
+    // }
   ];
 
   const handleNavigation = (tabId) => {
@@ -152,7 +152,7 @@ const Sidebar = ({
           {/* User Profile */}
           <div className="p-6 border-t border-gray-100">
             <div className="bg-gradient-to-r from-gray-50 to-blue-50 p-4 rounded-2xl border border-gray-200">
-              <div className="flex items-center space-x-4 mb-4">
+              {/* <div className="flex items-center space-x-4 mb-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
                   <FaUserCircle className="text-white text-xl" />
                 </div>
@@ -160,12 +160,12 @@ const Sidebar = ({
                   <p className="font-semibold text-gray-800">Admin User</p>
                   <p className="text-sm text-gray-500">admin@admin.com</p>
                 </div>
-              </div>
+              </div> */}
               
               <div className="space-y-2">
-                <button className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors duration-200 font-medium text-sm">
+                {/* <button className="w-full px-4 py-2 bg-white border border-gray-200 rounded-xl text-gray-700 hover:bg-gray-50 transition-colors duration-200 font-medium text-sm">
                   View Profile
-                </button>
+                </button> */}
                 <button 
                   onClick={onLogout}
                   className="w-full px-4 py-2 bg-red-50 border border-red-200 rounded-xl text-red-600 hover:bg-red-100 transition-colors duration-200 font-medium text-sm flex items-center justify-center gap-2"

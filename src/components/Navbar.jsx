@@ -67,7 +67,7 @@ const Navbar = ({
         {/* Right Section - Search, Notifications, User Menu */}
         <div className="flex items-center space-x-4">
           {/* Search Bar */}
-          <div className="relative hidden md:block">
+          {/* <div className="relative hidden md:block">
             <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
             <input
               type="text"
@@ -81,20 +81,20 @@ const Navbar = ({
               }}
               className="pl-12 pr-6 py-3 border border-gray-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-80 text-lg transition-all duration-200"
             />
-          </div>
+          </div> */}
           
           {/* Notifications */}
-          <button className="relative p-3 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-2xl transition-all duration-200 group">
+          {/* <button className="relative p-3 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-2xl transition-all duration-200 group">
             <FaBell className="text-2xl group-hover:scale-110 transition-transform duration-200" />
             <span className="absolute top-2 right-2 w-4 h-4 bg-red-500 rounded-full animate-pulse"></span>
-          </button>
+          </button> */}
           
           {/* Quick Actions */}
-          <div className="flex items-center space-x-3">
+          {/* <div className="flex items-center space-x-3">
             <button className="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-2xl font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-1">
               Quick Add
             </button>
-          </div>
+          </div> */}
           
           {/* User Menu */}
           <div className="relative group">
@@ -109,7 +109,7 @@ const Navbar = ({
             </button>
             
             {/* Dropdown Menu */}
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
+            {/* <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
               <div className="py-2">
                 <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
                   <FaUserCircle className="text-gray-500" />
@@ -132,7 +132,7 @@ const Navbar = ({
                   Logout
                 </button>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
