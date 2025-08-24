@@ -17,8 +17,7 @@ const Dashboard = () => {
       change: '+12%',
       changeType: 'positive',
       icon: FaBoxes,
-      color: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-100',
+      color: 'bg-blue-100',
       iconColor: 'text-blue-600'
     },
     {
@@ -27,8 +26,7 @@ const Dashboard = () => {
       change: '+8%',
       changeType: 'positive',
       icon: FaShoppingBag,
-      color: 'from-green-500 to-green-600',
-      bgColor: 'bg-green-100',
+      color: 'bg-green-100',
       iconColor: 'text-green-600'
     },
     {
@@ -37,8 +35,7 @@ const Dashboard = () => {
       change: '+15%',
       changeType: 'positive',
       icon: FaChartBar,
-      color: 'from-purple-500 to-purple-600',
-      bgColor: 'bg-purple-100',
+      color: 'bg-purple-100',
       iconColor: 'text-purple-600'
     },
     {
@@ -47,8 +44,7 @@ const Dashboard = () => {
       change: '+5%',
       changeType: 'positive',
       icon: FaUsers,
-      color: 'from-orange-500 to-orange-600',
-      bgColor: 'bg-orange-100',
+      color: 'bg-orange-100',
       iconColor: 'text-orange-600'
     }
   ];
@@ -58,21 +54,21 @@ const Dashboard = () => {
       title: 'Add New Product',
       description: 'Create a new product listing',
       icon: FaPlus,
-      color: 'from-blue-500 to-indigo-600',
+      color: 'bg-blue-600',
       action: () => console.log('Add Product')
     },
     {
       title: 'View Recent Orders',
       description: 'Check latest customer orders',
       icon: FaEye,
-      color: 'from-emerald-500 to-emerald-600',
+      color: 'bg-green-600',
       action: () => console.log('View Orders')
     },
     {
       title: 'Generate Report',
       description: 'Create business analytics report',
       icon: FaDownload,
-      color: 'from-purple-500 to-purple-600',
+      color: 'bg-purple-600',
       action: () => console.log('Generate Report')
     }
   ];
@@ -108,40 +104,40 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl">
+      <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold mb-4">Welcome back, Admin! 👋</h1>
-            <p className="text-xl text-blue-100">Here's what's happening with your store today.</p>
+            <h1 className="text-2xl font-semibold text-gray-900 mb-2">Welcome back, Admin! 👋</h1>
+            <p className="text-gray-600">Here's what's happening with your store today.</p>
           </div>
           <div className="hidden lg:block">
-            <div className="w-32 h-32 bg-white/20 rounded-full flex items-center justify-center">
-              <FaChartBar className="text-6xl text-white/80" />
+            <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center">
+              <FaChartBar className="text-2xl text-blue-600" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {statsData.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className="bg-white rounded-3xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+            <div key={index} className="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-gray-500 text-sm font-medium">{stat.title}</p>
-                  <p className="text-4xl font-bold text-gray-800">{stat.value}</p>
-                  <p className={`text-sm font-medium ${
+                  <p className="text-gray-500 text-sm">{stat.title}</p>
+                  <p className="text-2xl font-semibold text-gray-900">{stat.value}</p>
+                  <p className={`text-sm ${
                     stat.changeType === 'positive' ? 'text-green-600' : 'text-red-600'
                   }`}>
                     {stat.change} from last month
                   </p>
                 </div>
-                <div className={`w-16 h-16 ${stat.bgColor} rounded-2xl flex items-center justify-center`}>
-                  <Icon className={`${stat.iconColor} text-2xl`} />
+                <div className={`w-10 h-10 ${stat.color} rounded-lg flex items-center justify-center`}>
+                  <Icon className={`${stat.iconColor} text-lg`} />
                 </div>
               </div>
             </div>
@@ -150,22 +146,21 @@ const Dashboard = () => {
       </div>
       
       {/* Quick Actions & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Quick Actions */}
-        <div className="bg-white rounded-3xl shadow-lg p-8 border border-gray-100">
-          <h3 className="text-2xl font-bold text-gray-800 mb-6">Quick Actions</h3>
-          <div className="space-y-4">
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+          <div className="space-y-3">
             {quickActions.map((action, index) => {
               const Icon = action.icon;
               return (
                 <button
                   key={index}
                   onClick={action.action}
-                  className="w-full p-4 bg-gradient-to-r text-white rounded-2xl font-semibold hover:shadow-lg transition-all duration-200 text-left flex items-center justify-between group"
-                  style={{ background: `linear-gradient(to right, ${action.color.split(' ')[1]}, ${action.color.split(' ')[3]})` }}
+                  className={`w-full p-3 ${action.color} text-white rounded-lg hover:opacity-90 transition-opacity text-left flex items-center justify-between text-sm`}
                 >
                   <span>{action.title}</span>
-                  <Icon className="text-xl group-hover:scale-110 transition-transform duration-200" />
+                  <Icon className="text-lg" />
                 </button>
               );
             })}
@@ -173,19 +168,19 @@ const Dashboard = () => {
         </div>
         
         {/* Recent Activity */}
-        <div className="bg-white rounded-3xl shadow-lg p-8 border border-gray-100">
-          <h3 className="text-2xl font-bold text-gray-800 mb-6">Recent Activity</h3>
-          <div className="space-y-4">
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+          <div className="space-y-3">
             {recentActivities.map((activity, index) => {
               const Icon = activity.icon;
               return (
-                <div key={index} className="flex items-center space-x-4 p-4 bg-gray-50 rounded-2xl">
-                  <div className={`w-10 h-10 ${activity.color} rounded-xl flex items-center justify-center`}>
+                <div key={index} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                  <div className={`w-8 h-8 ${activity.color} rounded-lg flex items-center justify-center`}>
                     <Icon className={activity.iconColor} />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-gray-800">{activity.title}</p>
-                    <p className="text-sm text-gray-600">{activity.description}</p>
+                    <p className="font-medium text-gray-900 text-sm">{activity.title}</p>
+                    <p className="text-xs text-gray-600">{activity.description}</p>
                     <p className="text-xs text-gray-500 mt-1">{activity.time}</p>
                   </div>
                 </div>
@@ -199,4 +194,6 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+
 
