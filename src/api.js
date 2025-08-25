@@ -1,14 +1,18 @@
 import axios from "axios";
 
 export const API_BASE = "https://cc-app-001-server.vercel.app/api";
+// export const API_BASE = "http://localhost:5000/api";
 
 export const API = axios.create({
   baseURL: API_BASE,
 });
 
+// Add authorization header to all requests
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem("admin_token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  const token = localStorage.getItem("adminToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 

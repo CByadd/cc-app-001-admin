@@ -16,7 +16,8 @@ const Navbar = ({
   onLogout,
   onSearch,
   searchQuery,
-  setSearchQuery 
+  setSearchQuery,
+  user
 }) => {
   const getPageTitle = (tab) => {
     const titles = {
@@ -103,13 +104,26 @@ const Navbar = ({
                 <FaUserCircle className="text-white text-lg" />
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-sm font-semibold text-gray-800">Admin User</p>
-                <p className="text-xs text-gray-500">admin@admin.com</p>
+                <p className="text-sm font-semibold text-gray-800">
+                  {user ? user.name : 'Admin User'}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {user ? user.email : 'admin@admin.com'}
+                </p>
               </div>
             </button>
             
+            {/* Logout Button */}
+            <button
+              onClick={onLogout}
+              className="ml-3 px-4 py-2 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl transition-all duration-200 flex items-center gap-2"
+            >
+              <FaSignInAlt className="text-sm" />
+              Logout
+            </button>
+            
             {/* Dropdown Menu */}
-            {/* <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
+            <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
               <div className="py-2">
                 <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
                   <FaUserCircle className="text-gray-500" />
@@ -132,7 +146,7 @@ const Navbar = ({
                   Logout
                 </button>
               </div>
-            </div> */}
+            </div>
           </div>
         </div>
       </div>
@@ -141,6 +155,7 @@ const Navbar = ({
 };
 
 export default Navbar;
+
 
 
 

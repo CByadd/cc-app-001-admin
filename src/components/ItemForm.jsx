@@ -42,6 +42,7 @@ const ItemForm = () => {
     try {
       const { data } = await fetchItems();
       setItems(data);
+      console.log('Fetched items:', data);
     } catch (error) {
       console.error('Error loading items:', error);
     }

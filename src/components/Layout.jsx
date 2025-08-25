@@ -11,7 +11,8 @@ const Layout = ({
   onLogout,
   onSearch,
   searchQuery,
-  setSearchQuery
+  setSearchQuery,
+  user
 }) => {
   return (
     <div className="min-h-screen bg-gray-50">
@@ -35,6 +36,7 @@ const Layout = ({
           onSearch={onSearch}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
+          user={user}
         />
 
         {/* Page Content */}

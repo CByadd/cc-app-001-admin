@@ -4,6 +4,7 @@ import { FaSignInAlt } from "react-icons/fa";
 const Login = ({ onLogin }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -11,7 +12,7 @@ const Login = ({ onLogin }) => {
     setIsSubmitting(true);
 
     try {
-      await onLogin(email, password);
+      await onLogin(email, password, rememberMe);
     } catch (error) {
       console.error("Login error:", error);
     } finally {
@@ -66,6 +67,19 @@ const Login = ({ onLogin }) => {
                 className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-400/50 text-white placeholder-blue-300 text-lg transition-all"
                 required
               />
+            </div>
+
+            <div className="flex items-center">
+              <input
+                type="checkbox"
+                id="rememberMe"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-blue-500 focus:ring-2"
+              />
+              <label htmlFor="rememberMe" className="ml-2 text-sm text-blue-200">
+                Remember me
+              </label>
             </div>
 
             <button
