@@ -400,12 +400,14 @@ const ItemForm = () => {
                         alt={item.name} 
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
+                    
                     ) : (
                       <FaImage className="text-gray-300 text-3xl" />
                     )}
+                      {console.log('Rendering image for item:', item.name, item.images[0])}
                     
                     {/* Overlay Actions */}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                    {/* <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
                       <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex gap-2">
                         <button
                           onClick={() => handleEdit(item)}
@@ -428,7 +430,7 @@ const ItemForm = () => {
                           <FaEye className="text-sm" />
                         </button>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
                   
                   <div className="p-4">
