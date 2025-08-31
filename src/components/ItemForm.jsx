@@ -23,12 +23,14 @@ const ItemForm = () => {
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
-    brief: '',
+    description: '',
     price: '',
     category: '',
     ringSize: '',
     images: []
   });
+  const [imageFiles, setImageFiles] = useState([]);
+  const [imagePreviewUrls, setImagePreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -54,11 +56,29 @@ const ItemForm = () => {
     
     try {
       // Prepare data for submission
-      const submitData = { ...formData };
+      const submitData = new FormData();
+      
+      // Add basic fields
+      submitData.append('name', formData.name);
+      submitData.append('description', formData.description);
+      submitData.append('price', formData.price);
+      submitData.append('category', formData.category);
       
       // Only include ringSize if category is ring
-      if (formData.category.toLowerCase() !== 'ring') {
-        delete submitData.ringSize;
+      if (formData.category.toLowerCase() === 'ring') {
+        submitData.append('ringSize', formData.ringSize);
+      }
+      
+      // Add images
+      imageFiles.forEach((file, index) => {
+        submitData.append('images', file);
+      });
+      
+      // Add existing images if editing
+      if (editingItem && formData.images) {
+        formData.images.forEach((imageUrl, index) => {
+          submitData.append('existingImages', imageUrl);
+        });
       }
       
       if (editingItem) {
@@ -67,26 +87,17 @@ const ItemForm = () => {
         await addItem(submitData);
       }
       
-      setFormData({ name: '', brief: '', price: '', category: '', ringSize: '', images: [] });
+      setFormData({ name: '', description: '', price: '', category: '', ringSize: '', images: [] });
+      setImageFiles([]);
+      setImagePreviewUrls([]);
       setEditingItem(null);
       await loadItems();
     } catch (error) {
+      console.error('Error saving item:', error);
       alert('Failed to save item');
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleEdit = (item) => {
-    setEditingItem(item);
-    setFormData({
-      name: item.name || '',
-      brief: item.brief || '',
-      price: item.price || '',
-      category: item.category || '',
-      ringSize: item.ringSize || '',
-      images: item.images || []
-    });
   };
 
   const handleDelete = async (itemId) => {
@@ -100,19 +111,55 @@ const ItemForm = () => {
     }
   };
 
-  const handleCancel = () => {
-    setEditingItem(null);
-    setFormData({ name: '', brief: '', price: '', category: '', ringSize: '', images: [] });
-  };
-
   const handleCategoryChange = (category) => {
     setFormData({ ...formData, category, ringSize: '' });
+  };
+
+  const handleImageUpload = (e) => {
+    const files = Array.from(e.target.files);
+    setImageFiles(prev => [...prev, ...files]);
+    
+    // Create preview URLs
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreviewUrls(prev => [...prev, e.target.result]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = (index) => {
+    setImageFiles(prev => prev.filter((_, i) => i !== index));
+    setImagePreviewUrls(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleEdit = (item) => {
+    setEditingItem(item);
+    setFormData({
+      name: item.name || '',
+      description: item.description || '',
+      price: item.price || '',
+      category: item.category || '',
+      ringSize: item.ringSize || '',
+      images: item.images || []
+    });
+    // Set existing images as preview URLs
+    setImagePreviewUrls(item.images || []);
+    setImageFiles([]);
+  };
+
+  const handleCancel = () => {
+    setEditingItem(null);
+    setFormData({ name: '', description: '', price: '', category: '', ringSize: '', images: [] });
+    setImageFiles([]);
+    setImagePreviewUrls([]);
   };
 
   const filteredAndSortedItems = items
     .filter(item => {
       const matchesSearch = item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           item.brief?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            item.category?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
       return matchesSearch && matchesCategory;
@@ -263,8 +310,8 @@ const ItemForm = () => {
               Description
             </label>
             <textarea
-              value={formData.brief}
-              onChange={(e) => setFormData({ ...formData, brief: e.target.value })}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows="3"
               className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent text-sm resize-none"
               placeholder="Enter product description"
@@ -284,6 +331,79 @@ const ItemForm = () => {
               placeholder="Enter price"
               required
             />
+          </div>
+
+          {/* Image Upload Section */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Product Images
+            </label>
+            <div className="space-y-4">
+              {/* Upload Button */}
+              <div className="flex items-center justify-center w-full">
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <FaUpload className="w-8 h-8 mb-3 text-gray-400" />
+                    <p className="mb-2 text-sm text-gray-500">
+                      <span className="font-semibold">Click to upload</span> or drag and drop
+                    </p>
+                    <p className="text-xs text-gray-500">PNG, JPG, JPEG up to 10MB each</p>
+                  </div>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {/* Image Previews */}
+              {imagePreviewUrls.length > 0 && (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {imagePreviewUrls.map((url, index) => (
+                    <div key={index} className="relative group">
+                      <img
+                        src={url}
+                        alt={`Preview ${index + 1}`}
+                        className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 transition-colors duration-200 opacity-0 group-hover:opacity-100"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Existing Images (when editing) */}
+              {editingItem && formData.images && formData.images.length > 0 && (
+                <div>
+                  <p className="text-sm text-gray-600 mb-2">Existing Images:</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {formData.images.map((imageUrl, index) => (
+                      <div key={index} className="relative">
+                        <img
+                          src={imageUrl}
+                          alt={`Existing ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg border border-gray-200"
+                        />
+                        <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg flex items-center justify-center">
+                          <span className="text-white text-xs bg-black bg-opacity-50 px-2 py-1 rounded">
+                            Existing
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
@@ -438,7 +558,7 @@ const ItemForm = () => {
                       {item.name}
                     </h4>
                     <p className="text-gray-600 text-xs mb-3 line-clamp-2">
-                      {item.brief}
+                      {item.description}
                     </p>
                     
                     <div className="flex items-center justify-between mb-3">
