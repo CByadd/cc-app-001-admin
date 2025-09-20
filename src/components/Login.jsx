@@ -49,7 +49,7 @@ const Login = ({ onLogin }) => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@admin.com"
+                placeholder="Username"
                 className="w-full px-5 py-4 bg-white/10 border border-white/20 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-400/50 text-white placeholder-blue-300 text-lg transition-all"
                 required
               />
@@ -98,14 +98,14 @@ const Login = ({ onLogin }) => {
             </button>
           </form>
 
-          <div className="mt-8 text-center">
+          {/* <div className="mt-8 text-center">
             <p className="text-sm text-blue-300">
               Demo credentials:{" "}
               <span className="font-medium text-white">
                 admin@admin.com / admin123
               </span>
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

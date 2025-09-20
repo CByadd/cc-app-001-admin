@@ -43,7 +43,7 @@ const LoginPage = ({ onLogin }) => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@admin.com"
+                placeholder="Username"
                 className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                 required
               />
@@ -61,7 +61,7 @@ const LoginPage = ({ onLogin }) => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="admin123"
+                placeholder="••••••••"
                 className="w-full pl-9 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                 required
               />
@@ -86,11 +86,11 @@ const LoginPage = ({ onLogin }) => {
         </form>
 
         {/* Demo Credentials */}
-        <div className="mt-6 p-3 bg-gray-50 rounded-md">
+        {/* <div className="mt-6 p-3 bg-gray-50 rounded-md">
           <p className="text-xs text-gray-600 text-center">
             <span className="font-medium">Demo:</span> admin@admin.com / admin123
           </p>
-        </div>
+        </div> */}
       </div>
     </div>
   );
