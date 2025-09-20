@@ -1,7 +1,7 @@
 import React from 'react';
 import Dashboard from '../components/Dashboard';
 
-const DashboardPage = () => {
+const DashboardPage = ({ setActiveTab }) => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -26,7 +26,7 @@ const DashboardPage = () => {
       </div>
 
       {/* Dashboard Content */}
-      <Dashboard />
+      <Dashboard setActiveTab={setActiveTab} />
     </div>
   );
 };

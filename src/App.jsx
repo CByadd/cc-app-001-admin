@@ -110,7 +110,7 @@ function App() {
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <DashboardPage />;
+        return <DashboardPage setActiveTab={setActiveTab} />;
       case 'products':
         return <ProductsPage />;
       case 'orders':
@@ -122,7 +122,7 @@ function App() {
       case 'settings':
         return <SettingsPage />;
       default:
-        return <DashboardPage />;
+        return <DashboardPage setActiveTab={setActiveTab} />;
     }
   };
 
