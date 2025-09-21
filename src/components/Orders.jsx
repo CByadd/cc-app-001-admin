@@ -18,6 +18,8 @@ import {
   FaPlus,
   FaSearch
 } from 'react-icons/fa';
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -37,6 +39,7 @@ const Orders = () => {
     try {
       const { data } = await fetchOrders();
       setOrders(data);
+      console.log("Fetched orders:", data);
     } catch (error) {
       console.error('Error loading orders:', error);
     } finally {
@@ -113,6 +116,59 @@ const Orders = () => {
     );
   }
 
+const handleExport = () => {
+  if (!orders || orders.length === 0) {
+    alert("No orders to export!");
+    return;
+  }
+
+  // Prepare data for Excel
+  const exportData = orders.map(order => ({
+    "Order Number": order.orderNumber,
+    "Customer Name": order.customer?.name,
+    "Customer Email": order.customer?.email,
+    "Customer Phone": order.customer?.phone,
+    "Customer Address": order.customer?.address 
+      ? `${order.customer.address.street || ""}, ${order.customer.address.city || ""}, ${order.customer.address.state || ""}, ${order.customer.address.zip || ""}`
+      : "",
+    "Order Status": order.orderStatus,
+    "Payment Status": order.paymentDetails?.paymentStatus,
+    "Payment Method": order.paymentMethod,
+    "UPI Ref ID": order.paymentDetails?.upiReferenceId,
+    "Shipping Method": order.shippingMethod,
+    "Order Subtotal": order.orderTotal?.subtotal,
+    "Shipping Cost": order.orderTotal?.shipping,
+    "Tax": order.orderTotal?.tax,
+    "Order Total": order.orderTotal?.total,
+    "Items": order.items?.map(it => `${it.title} (x${it.quantity})`).join(", "),
+    "Notes": order.notes,
+    "Estimated Delivery": order.estimatedDelivery ? formatDate(order.estimatedDelivery) : "",
+    "Created At": order.createdAt ? formatDate(order.createdAt) : "",
+    "Last Updated": order.updatedAt ? formatDate(order.updatedAt) : ""
+  }));
+
+  // Create worksheet
+  const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+  // Auto-fit columns
+  const colWidths = Object.keys(exportData[0]).map(
+    key => ({ wch: Math.max(key.length, ...exportData.map(row => (row[key] ? row[key].toString().length : 0))) + 2 })
+  );
+  worksheet["!cols"] = colWidths;
+
+  // Create workbook
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+  // Generate Excel file
+  const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+  const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+
+  // Save file
+  saveAs(data, `Orders_${new Date().toISOString().slice(0,10)}.xlsx`);
+};
+
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -120,10 +176,10 @@ const Orders = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">Orders</h1>
-            <p className="text-gray-600 mt-1">Manage customer orders and track their status</p>
+            {/* <p className="text-gray-600 mt-1">Manage customer orders and track their status</p> */}
           </div>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm">
+            <button onClick={handleExport}   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm">
               <FaDownload />
               Export
             </button>

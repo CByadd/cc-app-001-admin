@@ -5,7 +5,7 @@ const OrdersPage = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
+      {/* <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold text-gray-900 mb-2">Order Management</h1>
@@ -16,7 +16,7 @@ const OrdersPage = () => {
             <p className="text-lg font-semibold text-gray-900">156</p>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Orders Content */}
       <Orders />
