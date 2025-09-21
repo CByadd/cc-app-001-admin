@@ -56,12 +56,12 @@ const Navbar = ({
           </button>
           
           <div>
-            <h2 className="text-3xl font-bold text-gray-800 capitalize">
+            <h2 className="text-2xl font-bold text-gray-800 capitalize">
               {getPageTitle(activeTab)}
             </h2>
-            <p className="text-gray-500 mt-1">
+            {/* <p className="text-gray-500 mt-1">
               {getPageDescription(activeTab)}
-            </p>
+            </p> */}
           </div>
         </div>
         
@@ -98,7 +98,7 @@ const Navbar = ({
           </div> */}
           
           {/* User Menu */}
-          <div className="relative group">
+          <div className="relative group hidden lg:block">
             <button className="flex items-center space-x-3 p-2 rounded-2xl hover:bg-gray-100 transition-all duration-200">
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
                 <FaUserCircle className="text-white text-lg" />

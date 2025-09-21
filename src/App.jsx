@@ -55,15 +55,15 @@ function App() {
     }
 
     // Fallback to hardcoded admin credentials
-    const adminEmail = 'admin@admin.com';
-    const adminPassword = 'admin123';
+    const adminEmail = 'vijos60@admin.com';
+    const adminPassword = 'Vijomani60##@@**';
     
     if (email === adminEmail && password === adminPassword) {
       // Create a fake token and user data for consistency
       const fakeToken = 'hardcoded-admin-token-' + Date.now();
       const fakeUser = {
         id: 'admin-001',
-        name: 'Admin User',
+        name: 'Admin Vijos 60',
         email: email,
         role: 'admin',
         createdAt: new Date().toISOString()
