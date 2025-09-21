@@ -30,4 +30,4 @@ export const fetchOrders = () => API.get("/orders/");
 export const getOrder = (id) => API.get(`/orders/${id}`);
 export const updateOrderStatus = (id, data) => API.put(`/orders/${id}/status`, data);
 export const getOrderStats = () => API.get("/orders/stats");
-export const getAnalytics = () => API.get("/orders/analytics");
+export const getAnalytics = () => API.get("/analytics");
