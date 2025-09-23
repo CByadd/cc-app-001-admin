@@ -17,6 +17,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
     name: '',
     description: '',
     price: '',
+    shipment: '',
     category: '',
     ringSize: '',
     images: [],
@@ -64,6 +65,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
         name: product.name || '',
         description: product.description || '',
         price: product.price || '',
+        shipment: product.shipment || '',
         category: product.category || '',
         ringSize: product.ringSize || '',
         images: product.images || [],
@@ -217,6 +219,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                     <option value="Earings">Earings</option>
                     <option value="Bracelets">Bracelets</option>
                     <option value="Pendants">Pendants</option>
+                    <option value="Pyramid">Pyramid</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -276,18 +279,34 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-700">
-                  Price (₹)
-                </label>
-                <input
-                  type="number"
-                  value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm bg-white"
-                  placeholder="Enter price in rupees"
-                  required
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-slate-700">
+                    Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm bg-white"
+                    placeholder="Enter price in rupees"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-slate-700">
+                    Shipment Cost (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.shipment}
+                    onChange={(e) => setFormData({ ...formData, shipment: e.target.value })}
+                    className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm bg-white"
+                    placeholder="Enter shipment cost"
+                    min="0"
+                  />
+                </div>
               </div>
             </div>
 
