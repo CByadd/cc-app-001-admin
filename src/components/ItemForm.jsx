@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchItems, addItem, editItem, deleteItem } from '../api';
 import ProductDetailModal from './ProductDetailModal';
+import EditProductModal from './EditProductModal';
 import { 
   FaPlus, 
   FaEdit, 
@@ -49,6 +50,8 @@ const ItemForm = () => {
   const [sortBy, setSortBy] = useState('name');
   const [viewingProduct, setViewingProduct] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [showNotification, setShowNotification] = useState(false);
@@ -259,27 +262,8 @@ const ItemForm = () => {
   };
 
   const handleEdit = (item) => {
-    setEditingItem(item);
-    setFormData({
-      name: item.name || '',
-      description: item.description || '',
-      price: item.price || '',
-      category: item.category || '',
-      ringSize: item.ringSize || '',
-      images: item.images || [],
-      // Additional fields
-      brief: item.brief || '',
-      type: item.type || '',
-      beads: item.beads || '',
-      'pendant-size': item.pendantSize || item['pendant-size'] || '',
-      'beads-size': item.beadsSize || item['beads-size'] || '',
-      pendant: item.pendant || '',
-      color: item.color || '',
-      attributes: item.attributes || {}
-    });
-    // Set existing images as preview URLs
-    setImagePreviewUrls(item.images || []);
-    setImageFiles([]);
+    setEditingProduct(item);
+    setIsEditModalOpen(true);
   };
 
   const handleCancel = () => {
@@ -312,6 +296,24 @@ const ItemForm = () => {
   const closeModal = () => {
     setIsModalOpen(false);
     setViewingProduct(null);
+  };
+
+  const closeEditModal = () => {
+    setIsEditModalOpen(false);
+    setEditingProduct(null);
+  };
+
+  const handleEditSave = async (itemId, submitData) => {
+    try {
+      await editItem(itemId, submitData);
+      await loadItems(false); // Refresh data after successful edit
+      setShowNotification(true);
+      setNotificationMessage('Product updated successfully!');
+      setTimeout(() => setShowNotification(false), 3000);
+    } catch (error) {
+      console.error('Error updating product:', error);
+      alert('Failed to update product');
+    }
   };
 
   const filteredAndSortedItems = items
@@ -412,7 +414,8 @@ const ItemForm = () => {
           </div>
         </div>
 
-        {/* Add/Edit Form */}
+        {/* Add Form - Only show when not editing (editing is done in modal) */}
+        {!editingItem && (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 mb-8">
           <div className="px-8 py-6 border-b border-slate-100">
             <div className="flex items-center space-x-4">
@@ -421,10 +424,10 @@ const ItemForm = () => {
               </div>
               <div>
                 <h3 className="text-xl font-medium text-slate-800">
-                  {editingItem ? 'Edit Product' : 'Add New Product'}
+                  Add New Product
                 </h3>
                 <p className="text-slate-500 text-sm mt-0.5">
-                  {editingItem ? 'Update product information' : 'Create a new product entry'}
+                  Create a new product entry
                 </p>
               </div>
             </div>
@@ -884,6 +887,7 @@ const ItemForm = () => {
             </div>
           </form>
         </div>
+        )}
 
         {/* Controls Section */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 mb-8">
@@ -930,10 +934,10 @@ const ItemForm = () => {
               </div>
               
               <div className="flex justify-center lg:justify-end">
-                <button className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-slate-100 to-slate-200 text-slate-700 rounded-xl font-medium text-sm hover:from-slate-200 hover:to-slate-300 transition-all duration-200 border border-slate-200">
+                {/* <button className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-slate-100 to-slate-200 text-slate-700 rounded-xl font-medium text-sm hover:from-slate-200 hover:to-slate-300 transition-all duration-200 border border-slate-200">
                   <FaUpload className="text-sm" />
                   Bulk Upload
-                </button>
+                </button> */}
               </div>
             </div>
           </div>
@@ -1092,6 +1096,14 @@ const ItemForm = () => {
           product={viewingProduct}
           isOpen={isModalOpen}
           onClose={closeModal}
+        />
+
+        {/* Edit Product Modal */}
+        <EditProductModal
+          product={editingProduct}
+          isOpen={isEditModalOpen}
+          onClose={closeEditModal}
+          onSave={handleEditSave}
         />
 
         {/* Notification Toast */}
