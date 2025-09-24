@@ -37,6 +37,7 @@ const Layout = ({
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           user={user}
+          onTabChange={setActiveTab}
         />
 
         {/* Page Content */}

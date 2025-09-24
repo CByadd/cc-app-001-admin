@@ -17,7 +17,8 @@ const Navbar = ({
   onSearch,
   searchQuery,
   setSearchQuery,
-  user
+  user,
+  onTabChange
 }) => {
   const getPageTitle = (tab) => {
     const titles = {
@@ -125,18 +126,21 @@ const Navbar = ({
             {/* Dropdown Menu */}
             <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
               <div className="py-2">
-                <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
+                {/* <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
                   <FaUserCircle className="text-gray-500" />
                   Profile
-                </button>
-                <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
+                </button> */}
+                <button 
+                  onClick={() => onTabChange('settings')}
+                  className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200"
+                >
                   <FaCog className="text-gray-500" />
                   Settings
                 </button>
-                <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
+                {/* <button className="w-full px-4 py-3 text-left text-gray-700 hover:bg-gray-50 flex items-center gap-3 transition-colors duration-200">
                   <FaQuestionCircle className="text-gray-500" />
                   Help
-                </button>
+                </button> */}
                 <hr className="my-2 border-gray-200" />
                 <button 
                   onClick={onLogout}

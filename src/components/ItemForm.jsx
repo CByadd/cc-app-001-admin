@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchItems, addItem, editItem, deleteItem } from '../api';
 import ProductDetailModal from './ProductDetailModal';
 import EditProductModal from './EditProductModal';
+import AlertModal from './AlertModal';
 import { 
   FaPlus, 
   FaEdit, 
@@ -58,6 +59,7 @@ const ItemForm = () => {
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [nextRefresh, setNextRefresh] = useState(null);
+  const [alertModal, setAlertModal] = useState({ isOpen: false, type: 'info', title: '', message: '' });
 
   useEffect(() => {
     loadItems();
@@ -222,21 +224,40 @@ const ItemForm = () => {
       await loadItems(false); // Refresh data after successful submission
     } catch (error) {
       console.error('Error saving item:', error);
-      alert('Failed to save item');
+      setAlertModal({ 
+        isOpen: true, 
+        type: 'error', 
+        title: 'Error', 
+        message: 'Failed to save item. Please try again.' 
+      });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (itemId) => {
-    if (confirm('Are you sure you want to delete this item?')) {
-      try {
-        await deleteItem(itemId);
-        await loadItems(false); // Refresh data after successful deletion
-      } catch (error) {
-        alert('Failed to delete item');
+    setAlertModal({ 
+      isOpen: true, 
+      type: 'warning', 
+      title: 'Confirm Delete', 
+      message: 'Are you sure you want to delete this item?',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      showCancel: true,
+      onConfirm: async () => {
+        try {
+          await deleteItem(itemId);
+          await loadItems(false); // Refresh data after successful deletion
+        } catch (error) {
+          setAlertModal({ 
+            isOpen: true, 
+            type: 'error', 
+            title: 'Error', 
+            message: 'Failed to delete item. Please try again.' 
+          });
+        }
       }
-    }
+    });
   };
 
   const handleCategoryChange = (category) => {
@@ -314,7 +335,12 @@ const ItemForm = () => {
       setTimeout(() => setShowNotification(false), 3000);
     } catch (error) {
       console.error('Error updating product:', error);
-      alert('Failed to update product');
+      setAlertModal({ 
+        isOpen: true, 
+        type: 'error', 
+        title: 'Error', 
+        message: 'Failed to update product. Please try again.' 
+      });
     }
   };
 
@@ -497,7 +523,6 @@ const ItemForm = () => {
                         value={formData.ringSize}
                         onChange={(e) => setFormData({ ...formData, ringSize: e.target.value })}
                         className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm appearance-none bg-white"
-                        required
                       >
                         <option value="">Select ring size</option>
                         {ringSizes.map(size => (
@@ -963,152 +988,154 @@ const ItemForm = () => {
         </div>
 
         {/* Products List */}
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
-          <div className="px-8 py-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-slate-100">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xl font-medium text-slate-800 flex items-center gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
-                  <FaBox className="text-blue-600 text-sm" />
-                </div>
-                Products ({filteredAndSortedItems.length})
-              </h3>
-              {isRefreshing && (
-                <div className="flex items-center gap-2 text-sm text-slate-600">
-                  <FaSync className="animate-spin text-blue-500" />
-                  <span>Updating...</span>
+     <div className="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+  {/* Header */}
+  <div className="px-4 py-4 md:px-8 md:py-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-slate-100">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <h3 className="text-lg md:text-xl font-medium text-slate-800 flex items-center gap-2">
+        <div className="w-7 h-7 md:w-8 md:h-8 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
+          <FaBox className="text-blue-600 text-sm" />
+        </div>
+        Products ({filteredAndSortedItems.length})
+      </h3>
+      {isRefreshing && (
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <FaSync className="animate-spin text-blue-500" />
+          <span>Updating...</span>
+        </div>
+      )}
+    </div>
+  </div>
+
+  {/* Content */}
+  <div className="p-4 md:p-8">
+    {filteredAndSortedItems.length === 0 ? (
+      <div className="text-center py-12 md:py-16">
+        <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6">
+          <FaBox className="text-slate-400 text-2xl md:text-3xl" />
+        </div>
+        <p className="text-slate-600 font-medium mb-1 md:mb-2 text-base md:text-lg">No products found</p>
+        <p className="text-slate-500 text-xs md:text-sm">Try adjusting your search or filters</p>
+      </div>
+    ) : (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3 gap-4 md:gap-6">
+        {filteredAndSortedItems.map((item) => (
+          <div
+            key={item._id}
+            className="bg-white border border-slate-200 rounded-xl md:rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group hover:-translate-y-1 flex flex-col min-h-[400px]"
+          >
+            {/* Image */}
+            <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center relative overflow-hidden">
+              {item.images && item.images.length > 0 ? (
+                <img
+                  src={item.images[0]}
+                  alt={item.name}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+              ) : (
+                <div className="w-12 h-12 md:w-16 md:h-16 bg-slate-200 rounded-xl flex items-center justify-center">
+                  <FaImage className="text-slate-400 text-xl md:text-2xl" />
                 </div>
               )}
             </div>
-          </div>
 
-          <div className="p-8">
-            {filteredAndSortedItems.length === 0 ? (
-              <div className="text-center py-16">
-                <div className="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <FaBox className="text-slate-400 text-3xl" />
-                </div>
-                <p className="text-slate-600 font-medium mb-2 text-lg">No products found</p>
-                <p className="text-slate-500 text-sm">Try adjusting your search or filters</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredAndSortedItems.map((item) => (
-                  <div key={item._id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300 group hover:-translate-y-1">
-                    <div className="aspect-square bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center relative overflow-hidden">
-                      {item.images && item.images.length > 0 ? (
-                        <img 
-                          src={item.images[0]} 
-                          alt={item.name} 
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-16 h-16 bg-slate-200 rounded-xl flex items-center justify-center">
-                          <FaImage className="text-slate-400 text-2xl" />
-                        </div>
-                      )}
-                      {console.log('Rendering image for item:', item.name, item.images[0])}
-                    </div>
-                    
-                    <div className="p-6">
-                      <h4 className="font-semibold text-slate-800 text-base mb-2 line-clamp-2">
-                        {item.name}
-                      </h4>
-                      {item.brief && (
-                        <p className="text-slate-600 text-sm mb-3 font-medium">
-                          {item.brief}
-                        </p>
-                      )}
-                      <p className="text-slate-500 text-sm mb-4 line-clamp-2">
-                        {item.description}
-                      </p>
-                      
-                      {/* Additional Product Details */}
-                      <div className="space-y-2 mb-4">
-                        {item.beads && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">Beads:</span>
-                            <span className="text-xs text-slate-700 font-medium">{item.beads}</span>
-                          </div>
-                        )}
-                        {item.color && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">Color:</span>
-                            <span className="text-xs text-slate-700 font-medium">{item.color}</span>
-                          </div>
-                        )}
-                        {item.pendantSize && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-full">Size:</span>
-                            <span className="text-xs text-slate-700 font-medium">{item.pendantSize}</span>
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="text-xl font-bold text-slate-800">
-                          ₹{item.price}
-                        </span>
-                        <span className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full">
-                          {item.category}
-                        </span>
-                      </div>
-                      
-                      {/* Ring Size Display */}
-                      {item.ringSize && item.category === 'Ring' && (
-                        <div className="mb-4 p-3 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl">
-                          <div className="flex items-center gap-2">
-                            <FaRuler className="text-amber-600 text-sm" />
-                            <span className="text-sm text-amber-700 font-medium">
-                              Size: <span className="font-bold">{item.ringSize}</span>
-                            </span>
-                          </div>
-                        </div>
-                      )}
+            {/* Card Content */}
+            <div className="p-4 md:p-6 flex flex-col h-full">
+              <h4 className="font-semibold text-slate-800 text-sm md:text-base mb-2 line-clamp-2">
+                {item.name}
+              </h4>
+              {item.brief && (
+                <p className="text-slate-600 text-xs md:text-sm mb-2 font-medium">{item.brief}</p>
+              )}
+              <p className="text-slate-500 text-xs md:text-sm mb-3 line-clamp-2">
+                {item.description}
+              </p>
 
-                      {/* Image Count Display */}
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-2">
-                          <FaImage className="text-slate-400 text-sm" />
-                          <span className="text-sm text-slate-500">
-                            {item.images ? item.images.length : 0} image{(item.images ? item.images.length : 0) !== 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      </div>
-                      
-                      {/* Action Buttons */}
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => handleViewProduct(item)}
-                          className="flex-1 bg-gradient-to-r from-emerald-500 to-green-500 text-white p-3 rounded-xl transition-all duration-200 hover:from-emerald-600 hover:to-green-600 hover:scale-105 shadow-sm font-medium text-sm"
-                          title="View Details"
-                        >
-                          <FaEye className="inline mr-2" />
-                          View
-                        </button>
-                        <button
-                          onClick={() => handleEdit(item)}
-                          className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white p-3 rounded-xl transition-all duration-200 hover:from-blue-600 hover:to-indigo-600 hover:scale-105 shadow-sm font-medium text-sm"
-                          title="Edit Product"
-                        >
-                          <FaEdit className="inline mr-2" />
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(item._id)}
-                          className="flex-1 bg-gradient-to-r from-red-500 to-pink-500 text-white p-3 rounded-xl transition-all duration-200 hover:from-red-600 hover:to-pink-600 hover:scale-105 shadow-sm font-medium text-sm"
-                          title="Delete Product"
-                        >
-                          <FaTrash className="inline mr-2" />
-                          Delete
-                        </button>
-                      </div>
-                    </div>
+              {/* Product Details */}
+              <div className="space-y-1 md:space-y-2 mb-3 md:mb-4">
+                {item.beads && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Beads:</span>
+                    <span className="text-xs text-slate-700 font-medium">{item.beads}</span>
                   </div>
-                ))}
+                )}
+                {item.color && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Color:</span>
+                    <span className="text-xs text-slate-700 font-medium">{item.color}</span>
+                  </div>
+                )}
+                {item.pendantSize && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Size:</span>
+                    <span className="text-xs text-slate-700 font-medium">{item.pendantSize}</span>
+                  </div>
+                )}
               </div>
-            )}
+
+              {/* Price & Category */}
+              <div className="flex items-center justify-between mb-3 md:mb-4">
+                <span className="text-lg md:text-xl font-bold text-slate-800">₹{item.price}</span>
+                <span className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 text-xs font-semibold px-2 md:px-3 py-0.5 md:py-1 rounded-full">
+                  {item.category}
+                </span>
+              </div>
+
+              {/* Ring Size */}
+              {item.ringSize && item.category === 'Ring' && (
+                <div className="mb-3 md:mb-4 p-2 md:p-3 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg md:rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <FaRuler className="text-amber-600 text-xs md:text-sm" />
+                    <span className="text-xs md:text-sm text-amber-700 font-medium">
+                      Size: <span className="font-bold">{item.ringSize}</span>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Images Count */}
+              <div className="flex items-center justify-between mb-3 md:mb-4">
+                <div className="flex items-center gap-2">
+                  <FaImage className="text-slate-400 text-xs md:text-sm" />
+                  <span className="text-xs md:text-sm text-slate-500">
+                    {item.images ? item.images.length : 0} image
+                    {(item.images ? item.images.length : 0) !== 1 ? 's' : ''}
+                  </span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-2 mt-auto pt-3">
+                <button
+                  onClick={() => handleViewProduct(item)}
+                  className="flex-1 bg-gradient-to-r from-emerald-500 to-green-500 text-white p-2.5 md:p-3 rounded-lg md:rounded-xl transition-all duration-200 hover:from-emerald-600 hover:to-green-600 hover:scale-105 shadow-sm font-medium text-xs md:text-sm"
+                >
+                  <FaEye className="inline mr-1.5" />
+                  View
+                </button>
+                <button
+                  onClick={() => handleEdit(item)}
+                  className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white p-2.5 md:p-3 rounded-lg md:rounded-xl transition-all duration-200 hover:from-blue-600 hover:to-indigo-600 hover:scale-105 shadow-sm font-medium text-xs md:text-sm"
+                >
+                  <FaEdit className="inline mr-1.5" />
+                  Edit
+                </button>
+                <button
+                  onClick={() => handleDelete(item._id)}
+                  className="flex-1 bg-gradient-to-r from-red-500 to-pink-500 text-white p-2.5 md:p-3 rounded-lg md:rounded-xl transition-all duration-200 hover:from-red-600 hover:to-pink-600 hover:scale-105 shadow-sm font-medium text-xs md:text-sm"
+                >
+                  <FaTrash className="inline mr-1.5" />
+                  Delete
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
+
 
         {/* Product Detail Modal */}
         <ProductDetailModal
@@ -1147,6 +1174,19 @@ const ItemForm = () => {
             </div>
           </div>
         )}
+
+        {/* Alert Modal */}
+        <AlertModal
+          isOpen={alertModal.isOpen}
+          onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+          type={alertModal.type}
+          title={alertModal.title}
+          message={alertModal.message}
+          confirmText={alertModal.confirmText}
+          cancelText={alertModal.cancelText}
+          showCancel={alertModal.showCancel}
+          onConfirm={alertModal.onConfirm}
+        />
       </div>
     </div>
   );

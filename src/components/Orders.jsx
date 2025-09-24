@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { fetchOrders, updateOrderStatus, getOrderStats } from '../api';
+import { fetchOrders, updateOrderStatus, getOrderStats, deleteOrder } from '../api';
+import AlertModal from './AlertModal';
 import { 
   FaEye, 
   FaEdit, 
+  FaTrash,
   FaTruck, 
   FaCheckCircle, 
   FaTimesCircle, 
@@ -29,6 +31,7 @@ const Orders = () => {
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [alertModal, setAlertModal] = useState({ isOpen: false, type: 'info', title: '', message: '' });
 
   useEffect(() => {
     loadOrders();
@@ -39,7 +42,7 @@ const Orders = () => {
     try {
       const { data } = await fetchOrders();
       setOrders(data);
-      console.log("Fetched orders:", data);
+      console.log("Fetched orders:", JSON.stringify(data, null, 2));
     } catch (error) {
       console.error('Error loading orders:', error);
     } finally {
@@ -63,10 +66,54 @@ const Orders = () => {
       await loadStats();
       setShowModal(false);
       setSelectedOrder(null);
+      setAlertModal({ 
+        isOpen: true, 
+        type: 'success', 
+        title: 'Success', 
+        message: 'Order status updated successfully!' 
+      });
     } catch (error) {
       console.error('Error updating order:', error);
-      alert('Failed to update order status');
+      setAlertModal({ 
+        isOpen: true, 
+        type: 'error', 
+        title: 'Error', 
+        message: 'Failed to update order status. Please try again.' 
+      });
     }
+  };
+
+  const handleDeleteOrder = async (orderId) => {
+    setAlertModal({ 
+      isOpen: true, 
+      type: 'warning', 
+      title: 'Confirm Delete', 
+      message: 'Are you sure you want to delete this order? This action cannot be undone.',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      showCancel: true,
+      onConfirm: async () => {
+        try {
+          await deleteOrder(orderId);
+          await loadOrders();
+          await loadStats();
+          setAlertModal({ 
+            isOpen: true, 
+            type: 'success', 
+            title: 'Success', 
+            message: 'Order deleted successfully!' 
+          });
+        } catch (error) {
+          console.error('Error deleting order:', error);
+          setAlertModal({ 
+            isOpen: true, 
+            type: 'error', 
+            title: 'Error', 
+            message: 'Failed to delete order. Please try again.' 
+          });
+        }
+      }
+    });
   };
 
   const getStatusColor = (status) => {
@@ -118,7 +165,12 @@ const Orders = () => {
 
 const handleExport = () => {
   if (!orders || orders.length === 0) {
-    alert("No orders to export!");
+    setAlertModal({ 
+      isOpen: true, 
+      type: 'warning', 
+      title: 'No Data', 
+      message: 'No orders to export!' 
+    });
     return;
   }
 
@@ -318,6 +370,7 @@ const handleExport = () => {
                     onClick={() => {
                       setSelectedOrder(order);
                       setShowModal(true);
+                      console.log("Viewing order details:", JSON.stringify(order, null, 2));
                     }}
                     className="px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
                   >
@@ -333,6 +386,13 @@ const handleExport = () => {
                   >
                     <FaEdit className="inline mr-1" />
                     Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteOrder(order._id)}
+                    className="px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm"
+                  >
+                    <FaTrash className="inline mr-1" />
+                    Delete
                   </button>
                 </div>
               </div>
@@ -383,6 +443,94 @@ const handleExport = () => {
                     <p className="font-medium">
                       {selectedOrder.customer.address.street}, {selectedOrder.customer.address.city}
                     </p>
+                    <p className="text-gray-500 text-xs">
+                      {selectedOrder.customer.address.state} - {selectedOrder.customer.address.zipCode}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Shipping Information */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <FaMapMarkerAlt className="text-orange-600" />
+                  Shipping Information
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-gray-600">Shipping Method</p>
+                    <p className="font-medium">{selectedOrder.shippingMethod || 'Standard Delivery'}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">Order Date</p>
+                    <p className="font-medium">{formatDate(selectedOrder.createdAt)}</p>
+                  </div>
+                  {selectedOrder.notes && (
+                    <div className="md:col-span-2">
+                      <p className="text-gray-600">Order Notes</p>
+                      <p className="font-medium bg-white p-2 rounded border">{selectedOrder.notes}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Payment Details */}
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <FaCreditCard className="text-purple-600" />
+                  Payment Details
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-gray-600">Payment Method</p>
+                    <p className="font-medium">UPI</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">UPI Reference ID</p>
+                    <div className="flex items-center gap-2">
+                      <p className="font-medium text-blue-600 font-mono">
+                        {selectedOrder.paymentDetails?.upiReferenceId || 'Not provided'}
+                      </p>
+                      {selectedOrder.paymentDetails?.upiReferenceId && (
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(selectedOrder.paymentDetails.upiReferenceId);
+                            setAlertModal({ 
+                              isOpen: true, 
+                              type: 'success', 
+                              title: 'Copied', 
+                              message: 'UPI Reference ID copied to clipboard!' 
+                            });
+                          }}
+                          className="text-blue-600 hover:text-blue-800 text-sm"
+                          title="Copy to clipboard"
+                        >
+                          📋
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">Payment Status</p>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPaymentStatusColor(selectedOrder.paymentDetails?.paymentStatus || 'Pending')}`}>
+                      {selectedOrder.paymentDetails?.paymentStatus || 'Pending'}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">Transaction Screenshot</p>
+                    {selectedOrder.paymentDetails?.transactionScreenshot ? (
+                      <div className="mt-2">
+                        <img 
+                          src={selectedOrder.paymentDetails.transactionScreenshot} 
+                          alt="Payment Screenshot"
+                          className="w-32 h-32 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
+                          onClick={() => window.open(selectedOrder.paymentDetails.transactionScreenshot, '_blank')}
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Click to view full size</p>
+                      </div>
+                    ) : (
+                      <p className="text-gray-500 text-sm">No screenshot uploaded</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -395,18 +543,41 @@ const handleExport = () => {
                 </h4>
                 <div className="space-y-3">
                   {selectedOrder.items.map((item, index) => (
-                    <div key={index} className="bg-white p-3 rounded-lg flex justify-between items-center">
-                      <div>
-                        <p className="font-medium">{item.title}</p>
-                        <p className="text-sm text-gray-600">Qty: {item.quantity}</p>
+                    <div key={index} className="bg-white p-3 rounded-lg">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <p className="font-medium">{item.title}</p>
+                          <p className="text-sm text-gray-600">Qty: {item.quantity}</p>
+                          {item.size && (
+                            <p className="text-sm text-gray-600">Size: {item.size}</p>
+                          )}
+                          {item.shipment > 0 && (
+                            <p className="text-sm text-gray-600">Shipment: ₹{item.shipment}</p>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-green-600">₹{(item.price * item.quantity).toFixed(2)}</p>
+                          {item.shipment > 0 && (
+                            <p className="text-xs text-gray-500">+ ₹{item.shipment} shipping</p>
+                          )}
+                        </div>
                       </div>
-                      <p className="font-semibold text-green-600">₹{item.price.toFixed(2)}</p>
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
-                  <span className="font-semibold text-gray-900">Total:</span>
-                  <span className="text-xl font-bold text-green-600">₹{selectedOrder.orderTotal.total.toFixed(2)}</span>
+                <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Subtotal:</span>
+                    <span className="font-medium">₹{selectedOrder.orderTotal.subtotal?.toFixed(2) || '0.00'}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Shipping:</span>
+                    <span className="font-medium">₹{selectedOrder.orderTotal.shipping?.toFixed(2) || '0.00'}</span>
+                  </div>
+                  <div className="flex justify-between items-center pt-2 border-t border-gray-200">
+                    <span className="font-semibold text-gray-900">Total:</span>
+                    <span className="text-xl font-bold text-green-600">₹{selectedOrder.orderTotal.total.toFixed(2)}</span>
+                  </div>
                 </div>
               </div>
 
@@ -482,6 +653,19 @@ const handleExport = () => {
           </div>
         </div>
       )}
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        type={alertModal.type}
+        title={alertModal.title}
+        message={alertModal.message}
+        confirmText={alertModal.confirmText}
+        cancelText={alertModal.cancelText}
+        showCancel={alertModal.showCancel}
+        onConfirm={alertModal.onConfirm}
+      />
     </div>
   );
 };

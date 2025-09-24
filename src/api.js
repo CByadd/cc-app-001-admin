@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const API_BASE = "https://cc-app-001-server.vercel.app/api";
-// export const API_BASE = "http://localhost:5000/api";
+// export const API_BASE = "http://localhost:3001/api";
 
 export const API = axios.create({
   baseURL: API_BASE,
@@ -29,5 +29,6 @@ export const adminRegister = (name, email, password, adminSecret) => API.post("/
 export const fetchOrders = () => API.get("/orders/");
 export const getOrder = (id) => API.get(`/orders/${id}`);
 export const updateOrderStatus = (id, data) => API.put(`/orders/${id}/status`, data);
+export const deleteOrder = (id) => API.delete(`/orders/${id}`);
 export const getOrderStats = () => API.get("/orders/stats");
 export const getAnalytics = () => API.get("/analytics");

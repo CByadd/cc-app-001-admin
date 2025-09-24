@@ -7,6 +7,7 @@ import OrdersPage from './pages/OrdersPage';
 import CustomersPage from './pages/CustomersPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import SettingsPage from './pages/SettingsPage';
+import AlertModal from './components/AlertModal';
 import { adminLogin } from './api';
 import { isAuthenticated, getAuthUser, setAuth, clearAuth } from './utils/auth';
 
@@ -17,6 +18,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [user, setUser] = useState(null);
+  const [alertModal, setAlertModal] = useState({ isOpen: false, type: 'info', title: '', message: '' });
 
   // Check for existing token on app startup
   useEffect(() => {
@@ -34,7 +36,7 @@ function App() {
 
   const handleLogin = async (email, password, rememberMe = true) => {
     try {
-      // Try to authenticate with backend first
+      // Authenticate with backend only
       const response = await adminLogin(email, password);
       
       if (response.data.success) {
@@ -51,30 +53,13 @@ function App() {
         return;
       }
     } catch (error) {
-      console.log('Backend login failed, trying hardcoded credentials:', error.message);
-    }
-
-    // Fallback to hardcoded admin credentials
-    const adminEmail = 'vijos60@admin.com';
-    const adminPassword = 'Vijomani60##@@**';
-    
-    if (email === adminEmail && password === adminPassword) {
-      // Create a fake token and user data for consistency
-      const fakeToken = 'hardcoded-admin-token-' + Date.now();
-      const fakeUser = {
-        id: 'admin-001',
-        name: 'Admin Vijos 60',
-        email: email,
-        role: 'admin',
-        createdAt: new Date().toISOString()
-      };
-      
-      setAuth(fakeToken, fakeUser);
-      
-      setIsLoggedIn(true);
-      setUser(fakeUser);
-    } else {
-      alert('Login failed. Please check your credentials.');
+      console.error('Login failed:', error.message);
+      setAlertModal({ 
+        isOpen: true, 
+        type: 'error', 
+        title: 'Login Failed', 
+        message: 'Please check your credentials and try again.' 
+      });
       throw new Error('Invalid credentials');
     }
   };
@@ -131,19 +116,30 @@ function App() {
   }
 
   return (
-    <Layout
-      sidebarOpen={sidebarOpen}
-      setSidebarOpen={setSidebarOpen}
-      activeTab={activeTab}
-      setActiveTab={setActiveTab}
-      onLogout={handleLogout}
-      onSearch={handleSearch}
-      searchQuery={searchQuery}
-      setSearchQuery={setSearchQuery}
-      user={user}
-    >
-      {renderContent()}
-    </Layout>
+    <>
+      <Layout
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onLogout={handleLogout}
+        onSearch={handleSearch}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        user={user}
+      >
+        {renderContent()}
+      </Layout>
+
+      {/* Alert Modal */}
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        onClose={() => setAlertModal({ ...alertModal, isOpen: false })}
+        type={alertModal.type}
+        title={alertModal.title}
+        message={alertModal.message}
+      />
+    </>
   );
 }
 
