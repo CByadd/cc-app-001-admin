@@ -96,34 +96,10 @@ const ItemForm = () => {
     return baseCategory;
   };
 
-  // Previously entered custom categories (from existing items)
-  const customCategories = [...new Set(
-    items
-      .filter(it => it && it.category === 'Other' && it.attributes && it.attributes.customCategory)
-      .map(it => it.attributes.customCategory)
-      .filter(Boolean)
-  )];
+  // Dynamic categories from existing items
+  const formCategories = [...new Set(items.map(it => it?.category).filter(Boolean))].sort((a,b) => a.localeCompare(b));
 
-  // Map current form selection to dropdown value
-  const getCategorySelectValue = () => {
-    if (formData.category === 'Other') {
-      const trimmed = otherCategory.trim();
-      // Only switch to a specific custom option if it already exists in the list
-      if (trimmed && customCategories.includes(trimmed)) {
-        return `custom:${trimmed}`;
-      }
-      return 'Other';
-    }
-    return formData.category || '';
-  };
-
-  const handleCategorySelectChange = (value) => {
-    if (value.startsWith('custom:')) {
-      const label = value.slice(7);
-      setFormData({ ...formData, category: 'Other', ringSize: '' });
-      setOtherCategory(label);
-      return;
-    }
+  const handleCategoryChange = (value) => {
     setFormData({ ...formData, category: value, ringSize: '' });
     if (value !== 'Other') {
       setOtherCategory('');
@@ -313,12 +289,7 @@ const ItemForm = () => {
     });
   };
 
-  const handleCategoryChange = (category) => {
-    setFormData({ ...formData, category, ringSize: '' });
-    if (category !== 'Other') {
-      setOtherCategory('');
-    }
-  };
+  
 
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
@@ -547,22 +518,16 @@ const ItemForm = () => {
                       Category
                     </label>
                     <select
-                      value={getCategorySelectValue()}
-                      onChange={(e) => handleCategorySelectChange(e.target.value)}
+                      value={formData.category}
+                      onChange={(e) => handleCategoryChange(e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm appearance-none bg-white"
                       required
                     >
                       <option value="">Select a category</option>
-                      <option value="Ring">Ring</option>
-                      <option value="Necklaces">Necklaces</option>
-                      <option value="Earings">Earings</option>
-                      <option value="Bracelets">Bracelets</option>
-                      <option value="Pendants">Pendants</option>
-                      <option value="Pyramid">Pyramid</option>
-                      <option value="Other">Other</option>
-                      {customCategories.map(cat => (
-                        <option key={`custom-${cat}`} value={`custom:${cat}`}>{cat}</option>
+                      {formCategories.map(cat => (
+                        <option key={`cat-${cat}`} value={cat}>{cat}</option>
                       ))}
+                      <option value="Other">Other</option>
                     </select>
                     {formData.category === 'Other' && (
                       <div className="mt-2">
