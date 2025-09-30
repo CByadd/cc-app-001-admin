@@ -44,6 +44,7 @@ const ItemForm = () => {
     color: '',
     attributes: {}
   });
+  const [otherCategory, setOtherCategory] = useState('');
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviewUrls, setImagePreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -85,6 +86,50 @@ const ItemForm = () => {
     return () => clearInterval(timer);
   }, []);
 
+  // Compute display category: show custom label when base is 'Other'
+  const getDisplayCategory = (item) => {
+    if (!item) return '';
+    const baseCategory = item.category || '';
+    if (baseCategory === 'Other' && item.attributes && item.attributes.customCategory) {
+      return item.attributes.customCategory;
+    }
+    return baseCategory;
+  };
+
+  // Previously entered custom categories (from existing items)
+  const customCategories = [...new Set(
+    items
+      .filter(it => it && it.category === 'Other' && it.attributes && it.attributes.customCategory)
+      .map(it => it.attributes.customCategory)
+      .filter(Boolean)
+  )];
+
+  // Map current form selection to dropdown value
+  const getCategorySelectValue = () => {
+    if (formData.category === 'Other') {
+      const trimmed = otherCategory.trim();
+      // Only switch to a specific custom option if it already exists in the list
+      if (trimmed && customCategories.includes(trimmed)) {
+        return `custom:${trimmed}`;
+      }
+      return 'Other';
+    }
+    return formData.category || '';
+  };
+
+  const handleCategorySelectChange = (value) => {
+    if (value.startsWith('custom:')) {
+      const label = value.slice(7);
+      setFormData({ ...formData, category: 'Other', ringSize: '' });
+      setOtherCategory(label);
+      return;
+    }
+    setFormData({ ...formData, category: value, ringSize: '' });
+    if (value !== 'Other') {
+      setOtherCategory('');
+    }
+  };
+
   const loadItems = async (isAutoRefresh = false) => {
     try {
       if (!isAutoRefresh) {
@@ -102,6 +147,8 @@ const ItemForm = () => {
         price: typeof item.price === 'string' ? parseFloat(item.price) || 0 : item.price || 0,
         // Ensure category is properly formatted
         category: item.category || 'Other',
+        // Ensure attributes present (for custom categories, etc.)
+        attributes: item.attributes || {},
         // Ensure name exists
         name: item.name || 'Unnamed Product',
         // Ensure description exists
@@ -165,7 +212,11 @@ const ItemForm = () => {
       submitData.append('name', formData.name);
       submitData.append('description', formData.description);
       submitData.append('price', formData.price);
-      submitData.append('category', formData.category);
+      // Send custom category as real category when provided
+      const categoryToSend = (formData.category === 'Other' && otherCategory.trim())
+        ? otherCategory.trim()
+        : formData.category;
+      submitData.append('category', categoryToSend);
       
       // Add additional fields
       submitData.append('brief', formData.brief);
@@ -176,8 +227,9 @@ const ItemForm = () => {
       submitData.append('pendant', formData.pendant);
       submitData.append('color', formData.color);
       
-      // Add attributes as JSON
-      submitData.append('attributes', JSON.stringify(formData.attributes));
+      // Add attributes as JSON (no customCategory needed when real category is used)
+      const attributesToSend = { ...formData.attributes };
+      submitData.append('attributes', JSON.stringify(attributesToSend));
       
       // Only include ringSize if category is Ring
       if (formData.category === 'Ring') {
@@ -218,6 +270,7 @@ const ItemForm = () => {
         color: '',
         attributes: {}
       });
+      setOtherCategory('');
       setImageFiles([]);
       setImagePreviewUrls([]);
       setEditingItem(null);
@@ -262,6 +315,9 @@ const ItemForm = () => {
 
   const handleCategoryChange = (category) => {
     setFormData({ ...formData, category, ringSize: '' });
+    if (category !== 'Other') {
+      setOtherCategory('');
+    }
   };
 
   const handleImageUpload = (e) => {
@@ -346,10 +402,11 @@ const ItemForm = () => {
 
   const filteredAndSortedItems = items
     .filter(item => {
+      const displayCategory = getDisplayCategory(item);
       const matchesSearch = item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           item.category?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
+                           displayCategory?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = categoryFilter === 'all' || displayCategory === categoryFilter;
       return matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
@@ -359,13 +416,13 @@ const ItemForm = () => {
         case 'price':
           return (a.price || 0) - (b.price || 0);
         case 'category':
-          return (a.category || '').localeCompare(b.category || '');
+          return (getDisplayCategory(a) || '').localeCompare(getDisplayCategory(b) || '');
         default:
           return 0;
       }
     });
 
-  const uniqueCategories = [...new Set(items.map(item => item.category).filter(Boolean))];
+  const uniqueCategories = [...new Set(items.map(item => getDisplayCategory(item)).filter(Boolean))];
 
   // Ring size options (US sizes)
   const ringSizes = [
@@ -490,8 +547,8 @@ const ItemForm = () => {
                       Category
                     </label>
                     <select
-                      value={formData.category}
-                      onChange={(e) => handleCategoryChange(e.target.value)}
+                      value={getCategorySelectValue()}
+                      onChange={(e) => handleCategorySelectChange(e.target.value)}
                       className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm appearance-none bg-white"
                       required
                     >
@@ -503,7 +560,23 @@ const ItemForm = () => {
                       <option value="Pendants">Pendants</option>
                       <option value="Pyramid">Pyramid</option>
                       <option value="Other">Other</option>
+                      {customCategories.map(cat => (
+                        <option key={`custom-${cat}`} value={`custom:${cat}`}>{cat}</option>
+                      ))}
                     </select>
+                    {formData.category === 'Other' && (
+                      <div className="mt-2">
+                        <label className="block text-sm font-medium text-slate-700">Enter Category</label>
+                        <input
+                          type="text"
+                          value={otherCategory}
+                          onChange={(e) => setOtherCategory(e.target.value)}
+                          className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-sm bg-white"
+                          placeholder="Type category name"
+                          required
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1077,7 +1150,7 @@ const ItemForm = () => {
               <div className="flex items-center justify-between mb-3 md:mb-4">
                 <span className="text-lg md:text-xl font-bold text-slate-800">₹{item.price}</span>
                 <span className="bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-700 text-xs font-semibold px-2 md:px-3 py-0.5 md:py-1 rounded-full">
-                  {item.category}
+                  {getDisplayCategory(item)}
                 </span>
               </div>
 

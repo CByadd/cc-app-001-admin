@@ -224,3 +224,12 @@ export default ProductDetailModal;
 
 
 
+
+
+
+
+
+
+
+
+
