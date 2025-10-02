@@ -143,7 +143,7 @@ const ItemForm = () => {
       setItems(normalizedData);
       setLastUpdated(new Date());
       setNextRefresh(new Date(Date.now() + 30000)); // Set next refresh in 30 seconds
-      console.log('Fetched and normalized items:', normalizedData);
+      // console.log('Fetched and normalized items:', normalizedData);
       
       // Show notification for successful refresh
       if (isAutoRefresh) {

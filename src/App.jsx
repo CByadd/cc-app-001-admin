@@ -76,7 +76,7 @@ function App() {
   };
 
   const handleSearch = (query) => {
-    console.log('Searching for:', query);
+    // console.log('Searching for:', query);
     // Implement search functionality here
   };
 

@@ -42,7 +42,7 @@ const Orders = () => {
     try {
       const { data } = await fetchOrders();
       setOrders(data);
-      console.log("Fetched orders:", JSON.stringify(data, null, 2));
+      // console.log("Fetched orders:", JSON.stringify(data, null, 2));
     } catch (error) {
       console.error('Error loading orders:', error);
     } finally {
@@ -370,7 +370,7 @@ const handleExport = () => {
                     onClick={() => {
                       setSelectedOrder(order);
                       setShowModal(true);
-                      console.log("Viewing order details:", JSON.stringify(order, null, 2));
+                      // console.log("Viewing order details:", JSON.stringify(order, null, 2));
                     }}
                     className="px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
                   >
