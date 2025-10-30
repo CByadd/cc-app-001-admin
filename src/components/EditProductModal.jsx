@@ -26,6 +26,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
     'beads-size': '',
     pendant: '',
     shipment: '',
+    rating: '',
     images: []
   });
   const [imageFiles, setImageFiles] = useState([]);
@@ -74,6 +75,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
         'beads-size': product.beadsSize || product['beads-size'] || '',
         pendant: product.pendant || '',
         shipment: product.shipment || '',
+        rating: product.rating || '',
         images: product.images || []
       });
       // Clear any previous image uploads when opening modal
@@ -152,6 +154,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
       submitData.append('beadsSize', formData['beads-size']);
       submitData.append('pendant', formData.pendant);
       submitData.append('color', formData.color);
+      submitData.append('rating', formData.rating || 0);
       
       // Only include ringSize if category is Ring
       if (formData.category === 'Ring') {
@@ -331,6 +334,26 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                     placeholder="Enter shipment cost"
                     min="0"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Rating (1-5)
+                  </label>
+                  <input
+                    type="number"
+                    name="rating"
+                    value={formData.rating}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter rating (1-5)"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Enter a value between 0 and 5 (e.g., 4.5)</p>
                 </div>
               </div>
             </div>

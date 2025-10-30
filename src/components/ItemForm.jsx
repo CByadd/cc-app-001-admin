@@ -42,6 +42,7 @@ const ItemForm = () => {
     'beads-size': '',
     pendant: '',
     color: '',
+    rating: '',
     attributes: {}
   });
   const [otherCategory, setOtherCategory] = useState('');
@@ -202,6 +203,7 @@ const ItemForm = () => {
       submitData.append('beadsSize', formData['beads-size']);
       submitData.append('pendant', formData.pendant);
       submitData.append('color', formData.color);
+      submitData.append('rating', formData.rating || 0);
       
       // Add attributes as JSON (no customCategory needed when real category is used)
       const attributesToSend = { ...formData.attributes };
@@ -244,6 +246,7 @@ const ItemForm = () => {
         'beads-size': '',
         pendant: '',
         color: '',
+        rating: '',
         attributes: {}
       });
       setOtherCategory('');
@@ -332,6 +335,7 @@ const ItemForm = () => {
       'beads-size': '',
       pendant: '',
       color: '',
+      rating: '',
       attributes: {}
     });
     setImageFiles([]);
