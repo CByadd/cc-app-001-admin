@@ -32,6 +32,7 @@ const ItemForm = () => {
     price: '',
     shipment: '',
     category: '',
+    subcategory: '',
     ringSize: '',
     images: [],
     // Additional fields for better product management
@@ -204,6 +205,7 @@ const ItemForm = () => {
       submitData.append('pendant', formData.pendant);
       submitData.append('color', formData.color);
       submitData.append('rating', formData.rating || 0);
+      submitData.append('subcategory', formData.subcategory);
       
       // Add attributes as JSON (no customCategory needed when real category is used)
       const attributesToSend = { ...formData.attributes };
@@ -236,7 +238,8 @@ const ItemForm = () => {
         name: '', 
         description: '', 
         price: '', 
-        category: '', 
+        category: '',
+        subcategory: '', 
         ringSize: '', 
         images: [],
         brief: '',
@@ -325,7 +328,8 @@ const ItemForm = () => {
       description: '', 
       price: '', 
       shipment: '',
-      category: '', 
+      category: '',
+      subcategory: '', 
       ringSize: '', 
       images: [],
       brief: '',

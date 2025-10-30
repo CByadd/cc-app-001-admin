@@ -17,6 +17,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
     description: '',
     price: '',
     category: '',
+    subcategory: '',
     ringSize: '',
     brief: '',
     type: '',
@@ -33,6 +34,13 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
   const [imagePreviewUrls, setImagePreviewUrls] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [alertModal, setAlertModal] = useState({ isOpen: false, type: 'info', title: '', message: '' });
+
+  // Subcategory options based on category
+  const subcategoryOptions = {
+    'Necklace': ['Agate', 'Natural stone', 'Corals', 'Pearls', 'Invisible chains'],
+    'Earrings': ['Stud', 'Hook type', 'Hanging', 'Premium', 'Jhumkas'],
+    'Healing products': ['Pyramids', 'Zibu coin', 'Chakra hanging', 'Pyrite cluster', 'Amythest cluster']
+  };
 
   // Ring size options (US sizes)
   const ringSizes = [
@@ -66,6 +74,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
         description: product.description || '',
         price: product.price || '',
         category: product.category || '',
+        subcategory: product.subcategory || '',
         ringSize: product.ringSize || '',
         brief: product.brief || '',
         type: product.type || '',
@@ -96,6 +105,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
     setFormData(prev => ({
       ...prev,
       category,
+      subcategory: '', // Reset subcategory when category changes
       ringSize: category !== 'Ring' ? '' : prev.ringSize
     }));
   };
@@ -155,6 +165,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
       submitData.append('pendant', formData.pendant);
       submitData.append('color', formData.color);
       submitData.append('rating', formData.rating || 0);
+      submitData.append('subcategory', formData.subcategory);
       
       // Only include ringSize if category is Ring
       if (formData.category === 'Ring') {
@@ -256,13 +267,13 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     required
                   >
-                    <option value="">Select a category</option>
+                    {!formData.category && <option value="">Select a category</option>}
                     <option value="Ring">Ring</option>
-                    <option value="Necklaces">Necklaces</option>
-                    <option value="Earings">Earings</option>
+                    <option value="Necklace">Necklace</option>
+                    <option value="Earrings">Earrings</option>
                     <option value="Bracelets">Bracelets</option>
                     <option value="Pendants">Pendants</option>
-                    <option value="Pyramid">Pyramid</option>
+                    <option value="Healing products">Healing products</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -280,7 +291,7 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="">Select ring size</option>
+                    {!formData.ringSize && <option value="">Select ring size</option>}
                     {ringSizes.map(size => (
                       <option key={size.value} value={size.value}>
                         {size.label}
@@ -355,6 +366,28 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
                   />
                   <p className="text-xs text-gray-500 mt-1">Enter a value between 0 and 5 (e.g., 4.5)</p>
                 </div>
+
+                {/* Subcategory Field */}
+                {subcategoryOptions[formData.category] && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Subcategory
+                    </label>
+                    <select
+                      name="subcategory"
+                      value={formData.subcategory}
+                      onChange={handleInputChange}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      {!formData.subcategory && <option value="">Select Subcategory</option>}
+                      {subcategoryOptions[formData.category].map((subcat) => (
+                        <option key={subcat} value={subcat}>
+                          {subcat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             </div>
 
