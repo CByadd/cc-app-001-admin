@@ -89,12 +89,12 @@ const Sidebar = ({
           {/* Sidebar Header */}
           <div className="flex items-center justify-between p-8 border-b border-gray-100">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+              {/* <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
                 <FaChartBar className="text-white text-xl" />
-              </div>
+              </div> */}
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">AdminPro</h1>
-                <p className="text-sm text-gray-500">Enterprise Dashboard</p>
+                <h1 className="text-2xl font-bold text-gray-800">Vijosbeadivaa</h1>
+                <p className="text-sm text-gray-500">Admin Dashboard</p>
               </div>
             </div>
             <button
