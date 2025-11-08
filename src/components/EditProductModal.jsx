@@ -11,6 +11,8 @@ import {
 } from 'react-icons/fa';
 import AlertModal from './AlertModal';
 
+const MAX_IMAGE_UPLOAD = 20;
+
 const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -112,6 +114,17 @@ const EditProductModal = ({ product, isOpen, onClose, onSave }) => {
 
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
+
+    if (imageFiles.length + formData.images.length + files.length > MAX_IMAGE_UPLOAD) {
+      setAlertModal({
+        isOpen: true,
+        type: 'warning',
+        title: 'Image Limit Reached',
+        message: `You can upload up to ${MAX_IMAGE_UPLOAD} images per product. Remove some images and try again.`
+      });
+      return;
+    }
+
     setImageFiles(prev => [...prev, ...files]);
     
     // Create preview URLs
